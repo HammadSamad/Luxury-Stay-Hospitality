@@ -29,7 +29,11 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 // withCredentials sends the httpOnly auth cookie on the handshake so the
 // server can join staff/guest rooms. We reconnect whenever the identity
 // changes so a fresh cookie is presented after login/logout.
-const socket = io(API_URL.replace('/api', ''), { autoConnect: false, withCredentials: true });
+const socket = io(API_URL.replace('/api', ''), {
+  autoConnect: false,
+  withCredentials: true,
+  transports: ["websocket"],
+});
 
 const notificationIcon = (type = '') => {
   const t = String(type).toLowerCase();
