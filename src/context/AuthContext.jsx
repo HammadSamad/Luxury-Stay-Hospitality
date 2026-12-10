@@ -57,6 +57,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, password) => {
     try {
       const result = await api('/auth/login', { method: 'POST', body: { email, password } });
+      if (result.csrfToken) saveCsrfToken(result.csrfToken);
       return { ok: true, user: startSession(result.user) };
     } catch (error) { return { ok: false, error: error.message, code: error.code }; }
   }, [startSession]);
@@ -69,6 +70,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try { await api('/auth/logout', { method: 'POST' }); } catch { /* the local session must still end */ }
+    clearCsrfToken();
     setSession(null);
   }, []);
 
