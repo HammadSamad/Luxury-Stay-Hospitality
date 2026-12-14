@@ -13,19 +13,32 @@ export const apiClient = axios.create({
 });
 
 // Add CSRF token from cookie to state-changing requests
+const CSRF_STORAGE_KEY = 'luxurystay.csrf';
+
+export function saveCsrfToken(token) {
+  if (token) sessionStorage.setItem(CSRF_STORAGE_KEY, token);
+}
+
+export function clearCsrfToken() {
+  sessionStorage.removeItem(CSRF_STORAGE_KEY);
+}
+
+// Add CSRF token from cookie or sessionStorage to state-changing requests
 apiClient.interceptors.request.use((config) => {
   const stateChanging = ['post', 'put', 'patch', 'delete'].includes(config.method?.toLowerCase());
   if (stateChanging) {
-    const csrfToken = document.cookie
+    const cookieToken = document.cookie
       .split('; ')
       .find((row) => row.startsWith('csrf_token='))
       ?.split('=')[1];
+    const csrfToken = cookieToken || sessionStorage.getItem(CSRF_STORAGE_KEY);
     if (csrfToken) {
       config.headers['X-CSRF-Token'] = csrfToken;
     }
   }
   return config;
 });
+
 
 function extractErrorMessage(data) {
   if (!data) return 'The request could not be completed.';

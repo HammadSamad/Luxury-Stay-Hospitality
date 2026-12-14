@@ -194,7 +194,9 @@ const noop = () => Promise.resolve({ ok: true, skipped: true, data: [] });
   // again after login/logout so the server can put us in the right rooms.
   const userKey = user?.id || user?._id || 'anon';
   useEffect(() => {
-    socket.connect();
+    if (import.meta.env.DEV) {
+  socket.connect();
+};
     return () => { socket.disconnect(); };
   }, [userKey]);
 
